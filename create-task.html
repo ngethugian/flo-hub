@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo nhiệm vụ — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <div class="card form-card">
+      <h1 style="margin-bottom:12px;">Tạo nhiệm vụ mới</h1>
+
+      <div class="alert-box">
+        <strong>Cảnh báo bảo mật:</strong> FLO HUB không yêu cầu mật khẩu TikTok. Không cung cấp mật khẩu hoặc mã xác thực cho bất kỳ ai.
+      </div>
+
+      <form id="createTaskForm">
+        <div class="form-group">
+          <label class="form-label" for="tiktokUsername">TikTok username</label>
+          <input type="text" id="tiktokUsername" class="form-control" required placeholder="@username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tiktokUrl">TikTok profile URL</label>
+          <input type="url" id="tiktokUrl" class="form-control" required placeholder="https://www.tiktok.com/@username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="taskType">Loại nhiệm vụ</label>
+          <select id="taskType" class="form-control">
+            <option value="Tương tác bài đăng công khai">Tương tác bài đăng công khai</option>
+            <option value="Xem & góp ý video">Xem &amp; góp ý video</option>
+            <option value="Chia sẻ nội dung">Chia sẻ nội dung</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="targetCount">Số lượt cần</label>
+          <input type="number" id="targetCount" class="form-control" min="1" max="500" value="20" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="rewardPoints">Số điểm thưởng</label>
+          <input type="number" id="rewardPoints" class="form-control" min="1" max="50" value="5" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="deadline">Thời hạn</label>
+          <input type="date" id="deadline" class="form-control" value="2026-12-31" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="description">Mô tả</label>
+          <textarea id="description" class="form-control" required placeholder="Mô tả rõ yêu cầu hợp lệ để cộng đồng hỗ trợ..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhiệm vụ</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      App.renderLayout("create");
+      const user = await Auth.getCurrentUser();
+      if (user) {
+        if (user.tiktok_username) document.getElementById("tiktokUsername").value = user.tiktok_username;
+        if (user.tiktok_url) document.getElementById("tiktokUrl").value = user.tiktok_url;
+      }
+
+      document.getElementById("createTaskForm").onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const currentUser = await Auth.getCurrentUser();
+          await TasksModule.createTask(currentUser, {
+            tiktokUsername: document.getElementById("tiktokUsername").value,
+            tiktokUrl: document.getElementById("tiktokUrl").value,
+            taskType: document.getElementById("taskType").value,
+            targetCount: document.getElementById("targetCount").value,
+            rewardPoints: document.getElementById("rewardPoints").value,
+            deadline: document.getElementById("deadline").value,
+            description: document.getElementById("description").value
+          });
+          Notifications.showToast("Đã tạo nhiệm vụ thành công!", "success");
+          setTimeout(() => (window.location.href = "tasks.html"), 700);
+        } catch (err) {
+          Notifications.showToast(err.message, "danger");
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
