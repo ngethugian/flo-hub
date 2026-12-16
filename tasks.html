@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhiệm vụ cộng đồng — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <div class="section-header">
+      <h1 class="section-title">Danh sách nhiệm vụ cộng đồng</h1>
+      <a href="create-task.html" class="btn btn-primary btn-sm">+ Tạo nhiệm vụ</a>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button type="button" class="chip active" data-filter="all">Tất cả</button>
+      <button type="button" class="chip" data-filter="tiktok">TikTok</button>
+      <button type="button" class="chip" data-filter="new">Nhiệm vụ mới</button>
+      <button type="button" class="chip" data-filter="available">Nhiệm vụ còn lượt</button>
+      <button type="button" class="chip" data-filter="popular">Nhiệm vụ phổ biến</button>
+    </div>
+
+    <div id="tasksContainer" class="tasks-grid">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </main>
+
+  <!-- Modal Nhận & Xác Nhận Nhiệm Vụ -->
+  <div class="modal-backdrop" id="claimModal">
+    <div class="modal-box">
+      <h2 style="margin-bottom:10px;">Thực hiện nhiệm vụ</h2>
+      <p id="claimTaskInfo" style="color:var(--muted);margin-bottom:14px;"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <a id="openTikTokLink" href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary">MỞ TIKTOK ↗</a>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cấp độ xác minh</label>
+        <select id="verifyLevelSelect" class="form-control">
+          <option value="1">Cấp 1: Tự xác nhận</option>
+          <option value="2">Cấp 2: Gửi bằng chứng / ghi chú</option>
+          <option value="3">Cấp 3: Gửi để chủ nhiệm vụ đối chiếu</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bằng chứng / Ghi chú hoàn thành (tùy chọn)</label>
+        <input type="text" id="proofNoteInput" class="form-control" placeholder="Ví dụ: Đã xem và bình luận với tài khoản @ten_cua_ban" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('claimModal')">Đóng</button>
+        <button type="button" id="confirmDoneBtn" class="btn btn-primary">Tôi đã hoàn thành nhiệm vụ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Báo Cáo -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-box">
+      <h2 style="margin-bottom:10px;">Báo cáo vi phạm</h2>
+      <form id="reportForm">
+        <div class="form-group">
+          <label class="form-label">Loại báo cáo</label>
+          <select id="reportType" class="form-control" required>
+            <option value="Task giả">Task giả</option>
+            <option value="Không thực hiện đúng">Không thực hiện đúng</option>
+            <option value="Spam">Spam</option>
+            <option value="Gian lận">Gian lận</option>
+            <option value="Nội dung không phù hợp">Nội dung không phù hợp</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mô tả chi tiết</label>
+          <textarea id="reportDesc" class="form-control" required placeholder="Mô tả lý do báo cáo..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bằng chứng (link ảnh/ghi chú)</label>
+          <input type="text" id="reportEvidence" class="form-control" placeholder="Không bắt buộc" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('reportModal')">Hủy</button>
+          <button type="submit" class="btn btn-danger">Gửi báo cáo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let allTasks = [];
+    let currentUser = null;
+    let activeTaskId = null;
+    let reportTarget = { taskId: null, userId: null };
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function applyFilter(type) {
+      let list = [...allTasks];
+      if (type === "tiktok") list = list.filter((t) => (t.tiktok_url || "").includes("tiktok.com"));
+      if (type === "new") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (type === "available") list = list.filter((t) => t.status === "open" && t.completed_count < t.target_count);
+      if (type === "popular") list.sort((a, b) => (b.completed_count || 0) - (a.completed_count || 0));
+
+      const container = document.getElementById("tasksContainer");
+      container.innerHTML = list.length
+        ? list.map((t) => TasksModule.renderTaskCard(t, currentUser)).join("")
+        : `<p style="color:var(--muted)">Không có nhiệm vụ phù hợp bộ lọc.</p>`;
+    }
+
+    async function openClaimModal(taskId) {
+      try {
+        currentUser = await Auth.getCurrentUser();
+        await TasksModule.claimTask(currentUser, taskId);
+        const task = allTasks.find((t) => t.id === taskId);
+        activeTaskId = taskId;
+        document.getElementById("claimTaskInfo").textContent = `Nhiệm vụ ${task.tiktok_username} — Thưởng +${task.reward_points} điểm uy tín.`;
+        document.getElementById("openTikTokLink").href = task.tiktok_url;
+        document.getElementById("proofNoteInput").value = "";
+        document.getElementById("claimModal").classList.add("open");
+      } catch (err) {
+        Notifications.showToast(err.message, "warning");
+      }
+    }
+
+    function openReportModal(taskId, userId) {
+      reportTarget = { taskId, userId };
+      document.getElementById("reportModal").classList.add("open");
+    }
+
+    document.getElementById("confirmDoneBtn").onclick = async () => {
+      try {
+        const level = document.getElementById("verifyLevelSelect").value;
+        const note = document.getElementById("proofNoteInput").value;
+        await TasksModule.submitCompletion(currentUser, activeTaskId, note, level);
+        closeModal("claimModal");
+        allTasks = await DB.getAll("tasks");
+        applyFilter(document.querySelector(".chip.active").dataset.filter);
+        App.renderHeaderAuth();
+        Notifications.showToast("Đã xác nhận hoàn thành và cập nhật điểm uy tín!", "success");
+      } catch (err) {
+        Notifications.showToast(err.message, "danger");
+      }
+    };
+
+    document.getElementById("reportForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        currentUser = await Auth.getCurrentUser();
+        await TasksModule.submitReport(currentUser, {
+          taskId: reportTarget.taskId,
+          reportedUserId: reportTarget.userId,
+          reportType: document.getElementById("reportType").value,
+          description: document.getElementById("reportDesc").value,
+          evidence: document.getElementById("reportEvidence").value
+        });
+        closeModal("reportModal");
+        e.target.reset();
+        Notifications.showToast("Báo cáo đã được gửi.", "success");
+      } catch (err) {
+        Notifications.showToast(err.message, "danger");
+      }
+    };
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.onclick = () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        applyFilter(chip.dataset.filter);
+      };
+    });
+
+    (async function () {
+      App.renderLayout("tasks");
+      currentUser = await Auth.getCurrentUser();
+      allTasks = await DB.getAll("tasks");
+      applyFilter("all");
+    })();
+  </script>
+</body>
+</html>
