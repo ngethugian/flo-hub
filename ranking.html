@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng xếp hạng — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <h1 class="section-title" style="margin-bottom:14px;">Bảng xếp hạng thành viên</h1>
+    <div class="filter-bar">
+      <button type="button" class="chip" data-period="today">Hôm nay</button>
+      <button type="button" class="chip" data-period="week">Tuần này</button>
+      <button type="button" class="chip" data-period="month">Tháng này</button>
+      <button type="button" class="chip active" data-period="all">Tất cả</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hạng</th>
+            <th>Username</th>
+            <th>Điểm uy tín</th>
+            <th>Task hoàn thành</th>
+            <th>Tỷ lệ hoàn thành</th>
+            <th>Cấp độ</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      App.renderLayout("ranking");
+      await RankingModule.load("all");
+      document.querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = async () => {
+          document.querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          await RankingModule.load(btn.dataset.period);
+        };
+      });
+    })();
+  </script>
+</body>
+</html>
