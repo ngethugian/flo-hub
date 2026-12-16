@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <h1 class="section-title" style="margin-bottom:16px;">Admin Dashboard</h1>
+    <div id="adminContent">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Tổng số user</div><div class="stat-value" id="admTotalUsers">0</div></div>
+        <div class="stat-card"><div class="stat-label">Tổng số task</div><div class="stat-value" id="admTotalTasks">0</div></div>
+        <div class="stat-card"><div class="stat-label">Tổng báo cáo</div><div class="stat-value" id="admTotalReports">0</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h2 style="font-size:1.15rem;margin-bottom:10px;">Biểu đồ thống kê hệ thống</h2>
+        <canvas id="statsChart" width="420" height="200" style="max-width:100%;"></canvas>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h2 style="font-size:1.15rem;margin-bottom:10px;">Hoạt động đáng ngờ</h2>
+        <div id="suspiciousList"></div>
+      </div>
+
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">Quản lý người dùng</h2>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>Username</th><th>Role</th><th>Điểm</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="adminUsersTable"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">Quản lý nhiệm vụ</h2>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>TikTok</th><th>Người tạo</th><th>Tiến độ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="adminTasksTable"></tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.15rem;margin-bottom:10px;">Báo cáo &amp; Tranh chấp</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Người báo cáo</th><th>Loại</th><th>Mô tả</th><th>Trạng thái</th><th>Xử lý</th></tr></thead>
+          <tbody id="adminReportsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      App.renderLayout("admin");
+      const user = await Auth.getCurrentUser();
+      await AdminModule.renderDashboard(user);
+    })();
+  </script>
+</body>
+</html>
