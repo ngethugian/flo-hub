@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ cá nhân — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <div id="notLoggedInBox" class="card" style="display:none;text-align:center;">
+      <h2>Bạn chưa đăng nhập</h2>
+      <p style="color:var(--muted);margin:10px 0 16px;">Hãy đăng nhập để xem hồ sơ, điểm uy tín và quản lý tài khoản TikTok.</p>
+      <a href="login.html" class="btn btn-primary">Đăng nhập ngay</a>
+    </div>
+
+    <div id="profileContent" style="display:none;">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="user-mini" style="margin-bottom:14px;">
+          <div class="avatar" id="profileAvatar" style="width:54px;height:54px;font-size:1.1rem;">FL</div>
+          <div>
+            <h1 id="profileUsername" style="font-size:1.4rem;">@user</h1>
+            <div id="profileJoined" style="color:var(--muted);font-size:0.88rem;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <span class="badge badge-open" id="profilePoints"></span>
+          <span class="badge" id="profileTier"></span>
+          <span class="badge" id="profileBadge"></span>
+        </div>
+        <div class="stats-grid" style="margin:0;">
+          <div class="stat-card"><div class="stat-label">Task đã hoàn thành</div><div class="stat-value" id="profileCompleted">0</div></div>
+          <div class="stat-card"><div class="stat-label">Task đã tạo</div><div class="stat-value" id="profileCreated">0</div></div>
+          <div class="stat-card"><div class="stat-label">Tỷ lệ hoàn thành</div><div class="stat-value" id="profileRate">100%</div></div>
+          <div class="stat-card"><div class="stat-label">Bảo mật</div><div class="stat-value" style="font-size:1rem;">Không lưu pass</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">Cập nhật tài khoản TikTok</h2>
+        <form id="tiktokUpdateForm">
+          <div class="form-group">
+            <label class="form-label" for="tiktokHandleInput">TikTok @username</label>
+            <input type="text" id="tiktokHandleInput" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tiktokUrlInput">Link hồ sơ TikTok</label>
+            <input type="url" id="tiktokUrlInput" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Lưu tài khoản TikTok</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">Lịch sử điểm uy tín &amp; hoạt động</h2>
+        <div id="reputationHistoryList"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      App.renderLayout("profile");
+      const user = await Auth.getCurrentUser();
+      if (!user) {
+        document.getElementById("notLoggedInBox").style.display = "block";
+        return;
+      }
+      document.getElementById("profileContent").style.display = "block";
+      await ProfileModule.render(user);
+
+      document.getElementById("tiktokUpdateForm").onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const updated = await Auth.updateTikTokProfile(
+            user.id,
+            document.getElementById("tiktokHandleInput").value,
+            document.getElementById("tiktokUrlInput").value
+          );
+          await ProfileModule.render(updated);
+          Notifications.showToast("Đã cập nhật tài khoản TikTok.", "success");
+        } catch (err) {
+          Notifications.showToast(err.message, "danger");
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
