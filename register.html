@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký — FLO HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="siteHeader" class="site-header"></header>
+
+  <main class="container section">
+    <div class="card form-card">
+      <h1 style="margin-bottom:12px;">Đăng ký tài khoản FLO HUB</h1>
+      <div class="alert-box">
+        <strong>Lưu ý:</strong> Chỉ nhập @username và link hồ sơ TikTok công khai. Tuyệt đối không nhập mật khẩu, cookie hoặc mã OTP TikTok.
+      </div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email</label>
+          <input type="email" id="regEmail" class="form-control" required placeholder="ban@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regUsername">Username FLO HUB</label>
+          <input type="text" id="regUsername" class="form-control" required placeholder="ten_nguoi_dung" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regTiktokHandle">TikTok @username</label>
+          <input type="text" id="regTiktokHandle" class="form-control" required placeholder="@tiktok_cua_ban" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regTiktokUrl">Link hồ sơ TikTok</label>
+          <input type="url" id="regTiktokUrl" class="form-control" required placeholder="https://www.tiktok.com/@tiktok_cua_ban" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Tạo tài khoản</button>
+      </form>
+    </div>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script src="js/database.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    App.renderLayout("");
+    document.getElementById("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await Auth.register({
+          email: document.getElementById("regEmail").value,
+          username: document.getElementById("regUsername").value,
+          tiktokUsername: document.getElementById("regTiktokHandle").value,
+          tiktokUrl: document.getElementById("regTiktokUrl").value
+        });
+        Notifications.showToast("Đăng ký thành công!", "success");
+        setTimeout(() => (window.location.href = "profile.html"), 600);
+      } catch (err) {
+        Notifications.showToast(err.message, "danger");
+      }
+    };
+  </script>
+</body>
+</html>
