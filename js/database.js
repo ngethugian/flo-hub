@@ -5,7 +5,7 @@
  */
 const FLO_DB_CONFIG = {
   SUPABASE_URL: "https://qstfmdvcmftrlpcvdwrj.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_ikzugm4ON7ps6ZKfp85ezA_Qye3tpPK"
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzdGZtZHZjbWZ0cmxwY3Zkd3JqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDUxODAsImV4cCI6MjExMjk4MTE4MH0.tZKzgQlB-13zTuhCRNae7_QbXtVh99pwGeIUdyP3LdA"
 };
 
 
