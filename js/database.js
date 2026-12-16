@@ -4,8 +4,8 @@
  * Không lưu mật khẩu, cookie, token hoặc mã OTP TikTok.
  */
 const FLO_DB_CONFIG = {
-  SUPABASE_URL: "YOUR_SUPABASE_PROJECT_URL",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY"
+  SUPABASE_URL: "sb_publishable_ikzugm4ON7ps6ZKfp05ezA_Qye3tpPK",
+  SUPABASE_ANON_KEY: "https://qstfmdvcmftrlpcvdwrj.supabase.co/rest/v1/"
 };
 
 const FLO_STORAGE_KEY = "FLO_HUB_STORE_V1";
